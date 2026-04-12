@@ -1,5 +1,7 @@
 # openapi-contract
 
+[![CI](https://github.com/ZacharyL2/openapi-contract/actions/workflows/ci.yml/badge.svg)](https://github.com/ZacharyL2/openapi-contract/actions/workflows/ci.yml)
+[![Coverage](https://codecov.io/gh/ZacharyL2/openapi-contract/branch/main/graph/badge.svg)](https://codecov.io/gh/ZacharyL2/openapi-contract)
 [![Crates.io](https://img.shields.io/crates/v/openapi-contract.svg)](https://crates.io/crates/openapi-contract)
 [![Docs.rs](https://docs.rs/openapi-contract/badge.svg)](https://docs.rs/openapi-contract)
 [![License](https://img.shields.io/crates/l/openapi-contract.svg)](#license)
