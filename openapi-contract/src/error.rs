@@ -139,19 +139,23 @@ mod tests {
         );
 
         // Api and Defined do not
-        assert!(ApiError::Api {
-            status: 500,
-            message: "oops".into()
-        }
-        .source()
-        .is_none());
-        assert!(ApiError::Defined {
-            status: 403,
-            code: "F".into(),
-            message: "f".into()
-        }
-        .source()
-        .is_none());
+        assert!(
+            ApiError::Api {
+                status: 500,
+                message: "oops".into()
+            }
+            .source()
+            .is_none()
+        );
+        assert!(
+            ApiError::Defined {
+                status: 403,
+                code: "F".into(),
+                message: "f".into()
+            }
+            .source()
+            .is_none()
+        );
     }
 
     #[test]

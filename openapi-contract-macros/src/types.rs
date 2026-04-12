@@ -106,7 +106,7 @@ pub fn generate_struct(
             return quote! {
                 #[derive(Debug, Clone, ::openapi_contract::serde::Serialize, ::openapi_contract::serde::Deserialize)]
                 pub struct #struct_ident {}
-            }
+            };
         }
     };
 
@@ -301,12 +301,14 @@ mod tests {
             "i64"
         );
         // Multiple non-null → Value
-        assert!(schema_to_rust_type(
-            &serde_json::json!({"anyOf": [{"type": "string"}, {"type": "integer"}]}),
-            s
-        )
-        .to_string()
-        .contains("Value"));
+        assert!(
+            schema_to_rust_type(
+                &serde_json::json!({"anyOf": [{"type": "string"}, {"type": "integer"}]}),
+                s
+            )
+            .to_string()
+            .contains("Value")
+        );
     }
 
     #[test]
@@ -319,9 +321,11 @@ mod tests {
             serde_json::json!({"type": "customThing"}),
             serde_json::json!({"type": "object", "properties": {"x": {"type": "integer"}}}),
         ] {
-            assert!(schema_to_rust_type(&schema, s)
-                .to_string()
-                .contains("Value"));
+            assert!(
+                schema_to_rust_type(&schema, s)
+                    .to_string()
+                    .contains("Value")
+            );
         }
     }
 

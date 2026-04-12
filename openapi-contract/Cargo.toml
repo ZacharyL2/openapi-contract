@@ -12,7 +12,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-openapi-contract-macros = { version = "0.1.0", path = "../openapi-contract-macros" }
+openapi-contract-macros = { version = "0.1", path = "../openapi-contract-macros" }
 reqwest = { version = "0.13", default-features = false, features = [
   "json",
   "rustls",

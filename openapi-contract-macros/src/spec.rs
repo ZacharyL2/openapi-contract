@@ -18,8 +18,13 @@ pub(crate) struct SpecIndex {
 }
 
 pub(crate) fn load_spec(path: &std::path::Path, display_name: &str) -> Result<SpecIndex, String> {
-    let content = std::fs::read_to_string(path)
-        .map_err(|e| format!("failed to read \"{display_name}\": {e}"))?;
+    let content = std::fs::read_to_string(path).map_err(|e| {
+        let msg = match e.kind() {
+            std::io::ErrorKind::NotFound => "file not found".to_string(),
+            _ => e.to_string(),
+        };
+        format!("failed to read \"{display_name}\": {msg}")
+    })?;
     parse_spec(&content)
 }
 
@@ -231,15 +236,18 @@ mod tests {
     fn parse_spec_endpoints() {
         let idx = parse_spec(&test_spec_json()).unwrap();
         assert_eq!(idx.endpoints.len(), 3);
-        assert!(idx
-            .endpoints
-            .contains_key(&("GET".into(), "/api/teams/{id}/members".into())));
-        assert!(idx
-            .endpoints
-            .contains_key(&("GET".into(), "/api/sse".into())));
-        assert!(idx
-            .endpoints
-            .contains_key(&("POST".into(), "/api/simple".into())));
+        assert!(
+            idx.endpoints
+                .contains_key(&("GET".into(), "/api/teams/{id}/members".into()))
+        );
+        assert!(
+            idx.endpoints
+                .contains_key(&("GET".into(), "/api/sse".into()))
+        );
+        assert!(
+            idx.endpoints
+                .contains_key(&("POST".into(), "/api/simple".into()))
+        );
     }
 
     #[test]

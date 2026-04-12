@@ -297,12 +297,12 @@ mod tests {
         let guard = env_lock();
         let tmp = std::env::temp_dir().join("openapi-contract-codegen-test-spec.json");
         std::fs::write(&tmp, spec.to_string()).unwrap();
-        std::env::set_var("OPENAPI_SPEC_PATH", tmp.to_str().unwrap());
+        unsafe { std::env::set_var("OPENAPI_SPEC_PATH", tmp.to_str().unwrap()) };
         (tmp, guard)
     }
 
     fn cleanup_test_spec(tmp: &std::path::Path) {
-        std::env::remove_var("OPENAPI_SPEC_PATH");
+        unsafe { std::env::remove_var("OPENAPI_SPEC_PATH") };
         let _ = std::fs::remove_file(tmp);
     }
 
@@ -389,9 +389,11 @@ mod tests {
     #[test]
     fn build_path_format_variants() {
         // No params
-        assert!(build_path_format("/api/test", &[])
-            .to_string()
-            .contains("to_string"));
+        assert!(
+            build_path_format("/api/test", &[])
+                .to_string()
+                .contains("to_string")
+        );
 
         // Single param
         let ts = build_path_format(
@@ -423,26 +425,30 @@ mod tests {
 
         // OPENAPI_SPEC_PATH absolute
         let _guard = env_lock();
-        std::env::set_var("OPENAPI_SPEC_PATH", "/absolute/path/spec.json");
-        assert!(resolve_spec_path("ignored.json")
-            .to_string_lossy()
-            .contains("spec.json"));
+        unsafe { std::env::set_var("OPENAPI_SPEC_PATH", "/absolute/path/spec.json") };
+        assert!(
+            resolve_spec_path("ignored.json")
+                .to_string_lossy()
+                .contains("spec.json")
+        );
 
         // OPENAPI_SPEC_PATH relative
-        std::env::set_var("OPENAPI_SPEC_PATH", "relative/spec.json");
-        assert!(resolve_spec_path("ignored.json")
-            .to_string_lossy()
-            .contains("spec.json"));
-        std::env::remove_var("OPENAPI_SPEC_PATH");
+        unsafe { std::env::set_var("OPENAPI_SPEC_PATH", "relative/spec.json") };
+        assert!(
+            resolve_spec_path("ignored.json")
+                .to_string_lossy()
+                .contains("spec.json")
+        );
+        unsafe { std::env::remove_var("OPENAPI_SPEC_PATH") };
 
         // Candidate exists in CARGO_MANIFEST_DIR
         let dir = std::env::temp_dir().join("openapi-contract-manifest-dir-test");
         std::fs::create_dir_all(&dir).unwrap();
         let spec = dir.join("my-spec.json");
         std::fs::write(&spec, "{}").unwrap();
-        std::env::set_var("CARGO_MANIFEST_DIR", dir.to_str().unwrap());
+        unsafe { std::env::set_var("CARGO_MANIFEST_DIR", dir.to_str().unwrap()) };
         assert_eq!(resolve_spec_path("my-spec.json"), spec);
-        std::env::remove_var("CARGO_MANIFEST_DIR");
+        unsafe { std::env::remove_var("CARGO_MANIFEST_DIR") };
         let _ = std::fs::remove_dir_all(&dir);
 
         // Parent search
@@ -451,16 +457,18 @@ mod tests {
         let spec = root.join("openapi-spec.json");
         std::fs::create_dir_all(&nested).unwrap();
         std::fs::write(&spec, "{}").unwrap();
-        std::env::set_var("CARGO_MANIFEST_DIR", nested.to_str().unwrap());
+        unsafe { std::env::set_var("CARGO_MANIFEST_DIR", nested.to_str().unwrap()) };
         assert_eq!(resolve_spec_path("openapi-spec.json"), spec);
-        std::env::remove_var("CARGO_MANIFEST_DIR");
+        unsafe { std::env::remove_var("CARGO_MANIFEST_DIR") };
         let _ = std::fs::remove_dir_all(&root);
 
         // Fallback (no match)
-        std::env::remove_var("OPENAPI_SPEC_PATH");
-        assert!(resolve_spec_path("test.json")
-            .to_string_lossy()
-            .contains("test.json"));
+        unsafe { std::env::remove_var("OPENAPI_SPEC_PATH") };
+        assert!(
+            resolve_spec_path("test.json")
+                .to_string_lossy()
+                .contains("test.json")
+        );
     }
 
     // ── generate_types_impl / api_impl ──────────────────────────
@@ -469,7 +477,7 @@ mod tests {
     fn generate_types_impl_success_and_error() {
         // Error on missing file
         let _guard = env_lock();
-        std::env::remove_var("OPENAPI_SPEC_PATH");
+        unsafe { std::env::remove_var("OPENAPI_SPEC_PATH") };
         let err = generate_types_impl(quote! { "nonexistent-spec-file.json" }).unwrap_err();
         assert!(err.to_string().contains("failed to load spec"));
         drop(_guard);
@@ -528,28 +536,36 @@ mod tests {
         let (tmp, _guard) = write_test_spec(&full_spec());
 
         // Wrong method
-        assert!(api_impl(quote! { DELETE "/items" })
-            .unwrap_err()
-            .to_string()
-            .contains("is not defined for"));
+        assert!(
+            api_impl(quote! { DELETE "/items" })
+                .unwrap_err()
+                .to_string()
+                .contains("is not defined for")
+        );
 
         // Unknown path
-        assert!(api_impl(quote! { GET "/nonexistent" })
-            .unwrap_err()
-            .to_string()
-            .contains("unknown API path"));
+        assert!(
+            api_impl(quote! { GET "/nonexistent" })
+                .unwrap_err()
+                .to_string()
+                .contains("unknown API path")
+        );
 
         // Missing path param
-        assert!(api_impl(quote! { GET "/items/{id}" })
-            .unwrap_err()
-            .to_string()
-            .contains("missing path parameter"));
+        assert!(
+            api_impl(quote! { GET "/items/{id}" })
+                .unwrap_err()
+                .to_string()
+                .contains("missing path parameter")
+        );
 
         // Unexpected param
-        assert!(api_impl(quote! { GET "/items", id = &x })
-            .unwrap_err()
-            .to_string()
-            .contains("unexpected parameter"));
+        assert!(
+            api_impl(quote! { GET "/items", id = &x })
+                .unwrap_err()
+                .to_string()
+                .contains("unexpected parameter")
+        );
 
         cleanup_test_spec(&tmp);
     }
@@ -557,9 +573,9 @@ mod tests {
     #[test]
     fn api_impl_missing_spec() {
         let _guard = env_lock();
-        std::env::remove_var("OPENAPI_SPEC_PATH");
-        std::env::set_var("CARGO_MANIFEST_DIR", "/tmp/nonexistent");
+        unsafe { std::env::remove_var("OPENAPI_SPEC_PATH") };
+        unsafe { std::env::set_var("CARGO_MANIFEST_DIR", "/tmp/nonexistent") };
         assert!(api_impl(quote! { GET "/api/test" }).is_err());
-        std::env::remove_var("CARGO_MANIFEST_DIR");
+        unsafe { std::env::remove_var("CARGO_MANIFEST_DIR") };
     }
 }

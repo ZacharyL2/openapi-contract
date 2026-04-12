@@ -143,7 +143,7 @@ mod tests {
     use super::*;
     use crate::sse::SseStream;
     use tokio::io::AsyncWriteExt;
-    use tokio::time::{sleep, Duration};
+    use tokio::time::{Duration, sleep};
 
     // ── Helpers ─────────────────────────────────────────────────
 
@@ -302,9 +302,11 @@ Connection: close\r\n\
                 Err(serde::ser::Error::custom("fail"))
             }
         }
-        assert!(ApiRequest::<String>::new(Method::POST, "/t".into())
-            .try_body_json(&Bad)
-            .is_err());
+        assert!(
+            ApiRequest::<String>::new(Method::POST, "/t".into())
+                .try_body_json(&Bad)
+                .is_err()
+        );
     }
 
     #[test]
@@ -369,12 +371,14 @@ Connection: close\r\n\
             status: 200,
             body: "not-json".into(),
         };
-        assert!(ApiRequest::<i32>::new(Method::GET, "/t".into())
-            .fetch(&client)
-            .await
-            .unwrap_err()
-            .to_string()
-            .starts_with("serialization error:"));
+        assert!(
+            ApiRequest::<i32>::new(Method::GET, "/t".into())
+                .fetch(&client)
+                .await
+                .unwrap_err()
+                .to_string()
+                .starts_with("serialization error:")
+        );
     }
 
     #[tokio::test]
@@ -422,10 +426,12 @@ Connection: close\r\n\
             status: 204,
             body: String::new(),
         };
-        assert!(ApiRequest::<()>::new(Method::DELETE, "/t".into())
-            .fetch_empty(&client)
-            .await
-            .is_ok());
+        assert!(
+            ApiRequest::<()>::new(Method::DELETE, "/t".into())
+                .fetch_empty(&client)
+                .await
+                .is_ok()
+        );
 
         // API error
         let client = MockClient {
@@ -452,12 +458,14 @@ Connection: close\r\n\
         assert!(err.is_code("FORBIDDEN"));
 
         // Request error propagation
-        assert!(ApiRequest::<()>::new(Method::DELETE, "/t".into())
-            .fetch_empty(&FailingClient)
-            .await
-            .unwrap_err()
-            .to_string()
-            .starts_with("HTTP error:"));
+        assert!(
+            ApiRequest::<()>::new(Method::DELETE, "/t".into())
+                .fetch_empty(&FailingClient)
+                .await
+                .unwrap_err()
+                .to_string()
+                .starts_with("HTTP error:")
+        );
     }
 
     #[tokio::test]
@@ -476,10 +484,12 @@ Connection: close\r\n\
         assert_eq!(stream.next().await.unwrap().unwrap().data, "hi");
 
         // Request error propagation
-        assert!(ApiRequest::<()>::new(Method::GET, "/sse".into())
-            .fetch_stream(&FailingClient)
-            .await
-            .is_err());
+        assert!(
+            ApiRequest::<()>::new(Method::GET, "/sse".into())
+                .fetch_stream(&FailingClient)
+                .await
+                .is_err()
+        );
     }
 
     #[tokio::test]
