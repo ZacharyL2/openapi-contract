@@ -1,0 +1,5 @@
+error: unexpected parameter `id` for GET "/api/teams/my". Expected:
+ --> tests/compile_fail/extra_param.rs:4:42
+  |
+4 |     let _req = api!(GET "/api/teams/my", id = &"abc");
+  |                                          ^^

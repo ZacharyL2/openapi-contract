@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["openapi-contract", "openapi-contract-macros", "openapi-contract-tests"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/ZacharyL2/openapi-contract"
+homepage = "https://github.com/ZacharyL2/openapi-contract"
+keywords = ["openapi", "api", "http", "proc-macro", "compile-time"]
+categories = [
+  "api-bindings",
+  "web-programming::http-client",
+  "development-tools::procedural-macro-helpers",
+]

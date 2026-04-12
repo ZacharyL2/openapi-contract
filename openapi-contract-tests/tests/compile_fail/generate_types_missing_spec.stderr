@@ -1,0 +1,5 @@
+error: failed to load spec: failed to read "this-spec-does-not-exist.json": The system cannot find the file specified. (os error 2)
+ --> tests/compile_fail/generate_types_missing_spec.rs:3:17
+  |
+3 | generate_types!("this-spec-does-not-exist.json");
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

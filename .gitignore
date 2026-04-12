@@ -1,0 +1,26 @@
+# Rust
+/target
+**/*.rs.bk
+Cargo.lock
+Cargo.lock.bak
+
+# trybuild work-in-progress snapshots
+**/tests/**/wip/
+
+# Coverage artifacts
+*.profraw
+*.profdata
+/coverage
+/lcov.info
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

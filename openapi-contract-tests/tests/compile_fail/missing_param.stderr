@@ -1,0 +1,5 @@
+error: missing path parameter `id` for GET "/api/teams/{id}/members". Required: id
+ --> tests/compile_fail/missing_param.rs:4:25
+  |
+4 |     let _req = api!(GET "/api/teams/{id}/members");
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^

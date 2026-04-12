@@ -1,0 +1,5 @@
+error: DELETE is not defined for "/api/billing/current". Available methods: GET
+ --> tests/compile_fail/wrong_method.rs:4:21
+  |
+4 |     let _req = api!(DELETE "/api/billing/current");
+  |                     ^^^^^^

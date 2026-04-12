@@ -1,0 +1,5 @@
+error: unknown API path "/api/tems/my". Similar paths:
+ --> tests/compile_fail/unknown_path.rs:4:25
+  |
+4 |     let _req = api!(GET "/api/tems/my");
+  |                         ^^^^^^^^^^^^^^
